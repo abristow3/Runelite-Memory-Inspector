@@ -1,4 +1,4 @@
-package com.allocmanager;
+package com.allocprofiler;
 
 import net.runelite.client.RuneLite;
 import net.runelite.client.externalplugins.ExternalPluginManager;
