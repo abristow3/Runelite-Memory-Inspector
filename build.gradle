@@ -1,68 +1,91 @@
 plugins {
-	id 'java'
+    id 'java'
+    id 'checkstyle'
 }
 
 repositories {
-	mavenLocal()
-	maven {
-		url = 'https://repo.runelite.net'
-		content {
-			includeGroupByRegex("net\\.runelite.*")
-		}
-	}
-	mavenCentral()
+    mavenLocal()
+    maven {
+        url = 'https://repo.runelite.net'
+        content {
+            includeGroupByRegex("net\\.runelite.*")
+        }
+    }
+    mavenCentral()
 }
 
 def runeLiteVersion = 'latest.release'
 def pluginMainClass = 'com.allocprofiler.AllocationProfilerPluginTest'
+// RuneLite core pins 1.18.30, which fails on Java 23+; 1.18.46 works on 11 through 26.
+def lombokVersion = '1.18.46'
+
+// Smaller, fixed-size TLABs give more allocation events, so finer per-plugin
+// figures, at a small cost in allocation speed. Profiling runs only.
+// Run with -PdefaultTlab to compare against the JVM's normal behaviour.
+def profilingJvmArgs = project.hasProperty('defaultTlab')
+        ? []
+        : ['-XX:-ResizeTLAB', '-XX:TLABSize=64k']
 
 dependencies {
-	compileOnly group: 'net.runelite', name:'client', version: runeLiteVersion
+    compileOnly group: 'net.runelite', name:'client', version: runeLiteVersion
 
-	testImplementation 'junit:junit:4.12'
-	testImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
-	testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+
+    testImplementation 'junit:junit:4.12'
+    testImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
+    testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
 }
 
 group = 'com.example'
 
+// RuneLite core compiles for Java 11, so the compiler rejects anything newer.
+// The client itself still runs on the launcher's Java 17 or your own JDK.
 tasks.withType(JavaCompile).configureEach {
-	options.encoding = 'UTF-8'
-	options.release.set(21)
+    options.encoding = 'UTF-8'
+    options.release.set(11)
+}
+
+// RuneLite's own checkstyle rules, copied from the runelite repository.
+// Runs with ./gradlew check (or checkstyleMain); not part of run.
+checkstyle {
+    configDirectory = file('config/checkstyle')
 }
 
 tasks.register('run', JavaExec) {
-	classpath = sourceSets.test.runtimeClasspath
-	mainClass = pluginMainClass
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = pluginMainClass
 
-	jvmArgs "-ea",
-            '--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED',
-            '--add-opens=java.desktop/com.apple.eawt=ALL-UNNAMED'
-	args "--developer-mode", "--debug"
+    jvmArgs(["-ea",
+             '--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED',
+             '--add-opens=java.desktop/com.apple.eawt=ALL-UNNAMED'] + profilingJvmArgs)
+    args "--developer-mode", "--debug"
 }
 
 tasks.register('shadowJar', Jar) {
-	dependsOn configurations.testRuntimeClasspath
-	manifest {
-		attributes('Main-Class': pluginMainClass, 'Multi-Release': true)
-	}
+    dependsOn configurations.testRuntimeClasspath
+    manifest {
+        attributes('Main-Class': pluginMainClass, 'Multi-Release': true)
+    }
 
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from sourceSets.main.output
-	from sourceSets.test.output
-	from {
-		configurations.testRuntimeClasspath.collect { file ->
-			file.isDirectory() ? file : zipTree(file)
-		}
-	}
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from sourceSets.main.output
+    from sourceSets.test.output
+    from {
+        configurations.testRuntimeClasspath.collect { file ->
+            file.isDirectory() ? file : zipTree(file)
+        }
+    }
 
-	exclude 'META-INF/INDEX.LIST'
-	exclude 'META-INF/*.SF'
-	exclude 'META-INF/*.DSA'
-	exclude 'META-INF/*.RSA'
-	exclude '**/module-info.class'
+    exclude 'META-INF/INDEX.LIST'
+    exclude 'META-INF/*.SF'
+    exclude 'META-INF/*.DSA'
+    exclude 'META-INF/*.RSA'
+    exclude '**/module-info.class'
 
-	group = BasePlugin.BUILD_GROUP
-	archiveClassifier.set('shadow')
-	archiveFileName.set("${rootProject.name}-${project.version}-all.jar")
+    group = BasePlugin.BUILD_GROUP
+    archiveClassifier.set('shadow')
+    archiveFileName.set("${rootProject.name}-${project.version}-all.jar")
 }
