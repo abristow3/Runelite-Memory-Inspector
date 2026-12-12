@@ -46,6 +46,13 @@ final class MemorySummaryFormatter
 	{
 		StringJoiner lines = new StringJoiner("\n");
 		lines.add(heapLine(r));
+		double unattributed = r.unattributedGrowth();
+		if (unattributed >= MemoryReport.MIN_UNATTRIBUTED_MB_PER_HOUR)
+		{
+			lines.add(f("%.0f MB/hour of that growth isn't in any plugin's own objects · Dump heap to see what it is",
+					unattributed));
+		}
+
 		if (r.getLatest() != null)
 		{
 			lines.add(pluginsLine(r.getLatest()));

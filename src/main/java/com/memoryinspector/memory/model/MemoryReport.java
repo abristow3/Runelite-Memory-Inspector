@@ -32,6 +32,8 @@ import lombok.Value;
 @Value
 public class MemoryReport
 {
+	public static final double MIN_UNATTRIBUTED_MB_PER_HOUR = 10.0;
+
 	List<PluginHeld> rows;
 	int snapshots;
 	HeldSnapshot latest;
@@ -43,6 +45,20 @@ public class MemoryReport
 	public boolean hasTrend()
 	{
 		return snapshots >= Growth.MIN_POINTS;
+	}
+
+	public double unattributedGrowth()
+	{
+		if (!liveHeapGrowth.isGrowing())
+		{
+			return 0;
+		}
+		double attributed = rows.stream()
+				.map(PluginHeld::getGrowth)
+				.filter(Growth::isGrowing)
+				.mapToDouble(Growth::getMbPerHour)
+				.sum();
+		return Math.max(0, liveHeapGrowth.getMbPerHour() - attributed);
 	}
 
 	public double hoursUntilFull()
