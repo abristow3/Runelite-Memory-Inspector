@@ -38,7 +38,7 @@ import java.util.Locale;
 
 public final class MemoryCsvLog
 {
-	static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct";
+	private static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct";
 
 	private final Path file;
 	private boolean headerWritten;

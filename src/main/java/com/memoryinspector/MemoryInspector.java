@@ -54,7 +54,7 @@ import net.runelite.client.RuneLite;
 import net.runelite.client.plugins.PluginManager;
 
 @Singleton
-public class MemoryInspector extends JFrame
+class MemoryInspector extends JFrame
 {
 	private static final Path OUTPUT_FOLDER = RuneLite.RUNELITE_DIR.toPath().resolve("memory-inspector");
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -71,7 +71,7 @@ public class MemoryInspector extends JFrame
 	private MemoryCsvLog memoryLog;
 
 	@Inject
-	public MemoryInspector(PluginManager pluginManager, MemoryInspectorConfig config)
+	private MemoryInspector(PluginManager pluginManager, MemoryInspectorConfig config)
 	{
 		this.pluginManager = pluginManager;
 		this.config = config;
@@ -94,7 +94,7 @@ public class MemoryInspector extends JFrame
 		pack();
 	}
 
-	public void toggle()
+	void toggle()
 	{
 		if (isVisible())
 		{
@@ -106,7 +106,7 @@ public class MemoryInspector extends JFrame
 		}
 	}
 
-	public void open()
+	private void open()
 	{
 		if (memory == null)
 		{
@@ -116,7 +116,7 @@ public class MemoryInspector extends JFrame
 		toFront();
 	}
 
-	public void close()
+	void close()
 	{
 		stop();
 		setVisible(false);

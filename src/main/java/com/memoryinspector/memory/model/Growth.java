@@ -30,7 +30,7 @@ import lombok.Value;
 public class Growth
 {
 	public static final int MIN_POINTS = 3;
-	static final double STEADY_FIT = 0.7;
+	private static final double STEADY_FIT = 0.7;
 	public static final double MIN_GROWTH_MB_PER_HOUR = 1.0;
 
 	double mbPerHour;
