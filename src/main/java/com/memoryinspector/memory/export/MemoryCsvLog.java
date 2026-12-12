@@ -38,6 +38,15 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 
+/**
+ * Appends one row per plugin for each memory snapshot. example:
+ *
+ * taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,growth_mb_per_h,growing,steady
+ * 1796598023675,379.4,116,Leaky Test Plugin,14.600,106002,3.8482,98.85,true,true
+ * 1796598023675,379.4,116,Quest Helper,2.000,63318,0.5271,0.12,false,false
+ * 1796598023675,379.4,116,Dink,1.200,40255,0.3163,0.00,false,false
+ */
+
 public final class MemoryCsvLog
 {
 	private static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,"
