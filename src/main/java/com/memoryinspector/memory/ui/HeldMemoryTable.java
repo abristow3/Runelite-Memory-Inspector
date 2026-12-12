@@ -106,15 +106,11 @@ final class HeldMemoryTable extends JTable
 	{
 		Growth g = r.getGrowth();
 		String name = r.getName().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-		String trend = g.getPoints() < Growth.MIN_POINTS
-			? "<br>Growth: needs " + Growth.MIN_POINTS + " snapshots"
-			: !g.isGrowing()
-			? "<br>Growth: none (under " + (int) Growth.MIN_GROWTH_MB_PER_HOUR + " MB/hour)"
-			: String.format(Locale.ROOT, "<br>Growth: %.1f MB/hour over the last %d snapshots<br>Straight-line fit: %.0f%%%s",
-				g.getMbPerHour(), g.getPoints(), g.getSteadiness() * 100, g.isSteady() ? " (steady)" : "");
-		return String.format(Locale.ROOT, "<html><b>%s</b><br>Held: %s MB in %,d objects (%s of the live heap)%s"
-				+ "<br><i>Counts the plugin's own objects only; strings, arrays and<br>"
-				+ "collections it holds are counted under Java's own classes.</i></html>",
-			name, formatMb(r.getHeldMb()), r.getObjects(), formatPercent(r.getHeapPercent()), trend);
+		String growth = g.getPoints() < Growth.MIN_POINTS ? "needs " + Growth.MIN_POINTS + " snapshots"
+				: !g.isGrowing() ? "none"
+				: String.format(Locale.ROOT, "%.1f MB/hour, %s", g.getMbPerHour(), g.isSteady() ? "steady" : "uneven");
+		return String.format(Locale.ROOT, "<html><b>%s</b><br>Held: %s MB, %,d objects, %s of heap"
+						+ "<br>Growth: %s<br><i>Own classes only, not Strings or collections.</i></html>",
+				name, formatMb(r.getHeldMb()), r.getObjects(), formatPercent(r.getHeapPercent()), growth);
 	}
 }

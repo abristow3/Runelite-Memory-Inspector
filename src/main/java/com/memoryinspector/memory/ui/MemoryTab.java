@@ -24,10 +24,10 @@
  */
 package com.memoryinspector.memory.ui;
 
+import com.memoryinspector.common.ui.TextAreas;
 import com.memoryinspector.memory.model.Growth;
 import com.memoryinspector.memory.model.MemoryReport;
 import com.memoryinspector.memory.tracking.HeldMemoryTracker;
-import com.memoryinspector.common.ui.TextAreas;
 import java.awt.BorderLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
@@ -36,12 +36,9 @@ import javax.swing.JTextArea;
 
 public final class MemoryTab extends JPanel
 {
-	private static final String LEGEND = "Held MB counts each plugin's own objects after a full garbage collection, "
-		+ "so it is a lower bound: strings, arrays and collections a plugin holds count under Java's own classes. "
-		+ "Growth is a straight-line trend over the last " + HeldMemoryTracker.TREND_SNAPSHOTS + " snapshots; under "
-		+ (int) Growth.MIN_GROWTH_MB_PER_HOUR + " MB/hour counts as not growing. \"Steady\" means the growth fits a line "
-		+ "well, which points to a leak more than a one-off jump does. Each snapshot pauses the client briefly. For the full picture, "
-		+ "use Dump heap and open the file in Eclipse Memory Analyzer.";
+	private static final String LEGEND = "Held: the plugin's own objects, not Strings or collections it holds.\n"
+			+ "Growth: trend over the last " + HeldMemoryTracker.TREND_SNAPSHOTS + " snapshots, shown from "
+			+ (int) Growth.MIN_GROWTH_MB_PER_HOUR + " MB/hour.\n" + "Steady: consistent growth, the sign of a leak.";
 
 	private final HeldMemoryTableModel model = new HeldMemoryTableModel();
 	private final JTextArea summary = TextAreas.plain("Waiting for the first snapshot…");
