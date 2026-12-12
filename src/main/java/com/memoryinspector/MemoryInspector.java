@@ -56,7 +56,7 @@ import net.runelite.client.plugins.PluginManager;
 @Singleton
 public class MemoryInspector extends JFrame
 {
-	private static final Path OUTPUT_FOLDER = RuneLite.RUNELITE_DIR.toPath().resolve("allocation-profiler");
+	private static final Path OUTPUT_FOLDER = RuneLite.RUNELITE_DIR.toPath().resolve("memory-inspector");
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
 	private final PluginManager pluginManager;
