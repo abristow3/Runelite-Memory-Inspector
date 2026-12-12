@@ -24,10 +24,12 @@
  */
 package com.memoryinspector.memory.export;
 
-import com.memoryinspector.memory.model.HeldSnapshot;
-import com.memoryinspector.memory.model.MemoryReport;
 import com.memoryinspector.common.util.ByteUnits;
 import com.memoryinspector.common.util.Csv;
+import com.memoryinspector.memory.model.Growth;
+import com.memoryinspector.memory.model.HeldSnapshot;
+import com.memoryinspector.memory.model.MemoryReport;
+import com.memoryinspector.memory.model.PluginHeld;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
@@ -38,8 +40,8 @@ import java.util.Locale;
 
 public final class MemoryCsvLog
 {
-	private static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct";
-
+	private static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,"
+			+ "growth_mb_per_h,growing,steady";
 	private final Path file;
 	private boolean headerWritten;
 	private long lastLoggedMillis = -1;
@@ -65,11 +67,13 @@ public final class MemoryCsvLog
 				out.println(HEADER);
 				headerWritten = true;
 			}
-			for (String owner : s.getBytesByOwner().keySet())
+			for (PluginHeld row : report.getRows())
 			{
-				out.println(String.format(Locale.ROOT, "%d,%.1f,%d,%s,%.3f,%d,%.4f", s.getTakenAtMillis(),
-					ByteUnits.toMb(s.getLiveHeapBytes()), s.getPauseMillis(), Csv.quote(owner),
-					ByteUnits.toMb(s.bytes(owner)), s.objects(owner), s.heapPercent(owner)));
+				Growth g = row.getGrowth();
+				out.println(String.format(Locale.ROOT, "%d,%.1f,%d,%s,%.3f,%d,%.4f,%.2f,%b,%b",
+						s.getTakenAtMillis(), ByteUnits.toMb(s.getLiveHeapBytes()), s.getPauseMillis(),
+						Csv.quote(row.getName()), row.getHeldMb(), row.getObjects(), row.getHeapPercent(),
+						g.getMbPerHour(), g.isGrowing(), g.isSteady()));
 			}
 			if (out.checkError())
 			{
