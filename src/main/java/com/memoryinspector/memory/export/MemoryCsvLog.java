@@ -37,16 +37,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Appends one row per plugin for each memory snapshot. example:
+ * Appends one row per plugin for each memory snapshot, after the run details. Example:
  *
+ * # snapshot_interval_min,5
+ * # java_version,17.0.13
+ * # java_vendor,Eclipse Adoptium
+ * # max_heap_mb,8192
+ * # jvm_uptime_min,2
+ * # enabled_plugins,63
  * taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,growth_mb_per_h,growing,steady
  * 1796598023675,379.4,116,Leaky Test Plugin,14.600,106002,3.8482,98.85,true,true
  * 1796598023675,379.4,116,Quest Helper,2.000,63318,0.5271,0.12,false,false
  * 1796598023675,379.4,116,Dink,1.200,40255,0.3163,0.00,false,false
  */
-
 public final class MemoryCsvLog
 {
 	private static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,"
@@ -54,10 +60,12 @@ public final class MemoryCsvLog
 	private final Path file;
 	private boolean headerWritten;
 	private long lastLoggedMillis = -1;
+	private final Map<String, String> details;
 
-	public MemoryCsvLog(Path file)
+	public MemoryCsvLog(Path file, Map<String, String> details)
 	{
 		this.file = file;
+		this.details = details;
 	}
 
 	public void append(MemoryReport report) throws IOException
@@ -67,12 +75,15 @@ public final class MemoryCsvLog
 		{
 			return;
 		}
+
 		Files.createDirectories(file.getParent());
+
 		try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(file, StandardCharsets.UTF_8,
 			StandardOpenOption.CREATE, StandardOpenOption.APPEND)))
 		{
 			if (!headerWritten)
 			{
+				details.forEach((key, value) -> out.println("# " + key + "," + Csv.quote(value)));
 				out.println(HEADER);
 				headerWritten = true;
 			}

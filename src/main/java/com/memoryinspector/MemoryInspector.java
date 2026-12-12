@@ -33,6 +33,7 @@ import com.memoryinspector.memory.ui.DumpHeapAction;
 import com.memoryinspector.memory.ui.MemoryTab;
 import com.memoryinspector.common.jvm.HeapMonitor;
 import com.memoryinspector.common.plugins.PluginCatalog;
+import com.memoryinspector.common.util.ByteUnits;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.awt.BorderLayout;
@@ -50,6 +51,9 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import java.lang.management.ManagementFactory;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.runelite.client.RuneLite;
 import net.runelite.client.plugins.PluginManager;
 
@@ -199,8 +203,21 @@ class MemoryInspector extends JFrame
 			return;
 		}
 		String stamp = LocalDateTime.now().format(STAMP);
-		memoryLog = new MemoryCsvLog(OUTPUT_FOLDER.resolve("memory-log-" + stamp + ".csv"));
+		memoryLog = new MemoryCsvLog(OUTPUT_FOLDER.resolve("memory-log-" + stamp + ".csv"), runDetails());
 		logCsv.setToolTipText("Writing to " + OUTPUT_FOLDER);
+	}
+
+	private Map<String, String> runDetails()
+	{
+		long enabled = pluginManager.getPlugins().stream().filter(pluginManager::isPluginEnabled).count();
+		Map<String, String> details = new LinkedHashMap<>();
+		details.put("snapshot_interval_min", String.valueOf(config.snapshotInterval()));
+		details.put("java_version", System.getProperty("java.version"));
+		details.put("java_vendor", System.getProperty("java.vendor"));
+		details.put("max_heap_mb", String.valueOf(ByteUnits.toWholeMb(Runtime.getRuntime().maxMemory())));
+		details.put("jvm_uptime_min", String.valueOf(ManagementFactory.getRuntimeMXBean().getUptime() / 60_000));
+		details.put("enabled_plugins", String.valueOf(enabled));
+		return details;
 	}
 
 	private void loggingFailed(IOException ex)
