@@ -87,10 +87,11 @@ public final class HeldMemoryTracker
 				latest.objects(owner), fit(s -> s.bytes(owner))));
 		}
 		Comparator<PluginHeld> bySize = Comparator.comparingDouble(PluginHeld::getHeldMb);
+		Comparator<PluginHeld> steady = Comparator.comparing((PluginHeld r) -> r.getGrowth().isSteady());
 		Comparator<PluginHeld> growing = Comparator.comparing((PluginHeld r) -> r.getGrowth().isGrowing());
 		Comparator<PluginHeld> byGrowth = Comparator.comparingDouble((PluginHeld r) ->
 			r.getGrowth().isGrowing() ? r.getGrowth().getMbPerHour() : 0);
-		rows.sort(growing.thenComparing(byGrowth).thenComparing(bySize).reversed());
+		rows.sort(steady.thenComparing(growing).thenComparing(byGrowth).thenComparing(bySize).reversed());
 		return List.copyOf(rows);
 	}
 
