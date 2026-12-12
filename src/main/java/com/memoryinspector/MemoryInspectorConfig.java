@@ -33,7 +33,7 @@ import net.runelite.client.config.Units;
 @ConfigGroup(MemoryInspectorConfig.GROUP)
 public interface MemoryInspectorConfig extends Config
 {
-	String GROUP = "allocationprofiler";
+	String GROUP = "memoryinspector";
 
 	@Range(min = 1, max = 60)
 	@Units(Units.MINUTES)
