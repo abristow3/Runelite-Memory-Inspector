@@ -26,7 +26,7 @@ package com.memoryinspector.common.util;
 
 public final class ByteUnits
 {
-	public static final double BYTES_PER_MB = 1024.0 * 1024.0;
+	private static final double BYTES_PER_MB = 1024.0 * 1024.0;
 
 	private ByteUnits()
 	{

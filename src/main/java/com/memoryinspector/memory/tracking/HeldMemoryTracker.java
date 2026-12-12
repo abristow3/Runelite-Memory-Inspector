@@ -38,7 +38,7 @@ import java.util.function.ToLongFunction;
 
 public final class HeldMemoryTracker
 {
-	static final int MAX_SNAPSHOTS = 48;
+	private static final int MAX_SNAPSHOTS = 48;
 	public static final int TREND_SNAPSHOTS = 6;
 	private static final double MS_PER_HOUR = 3_600_000.0;
 

@@ -33,7 +33,7 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 
-public final class HeldMemoryTable extends JTable
+final class HeldMemoryTable extends JTable
 {
 	private final HeldMemoryTableModel model;
 
@@ -102,7 +102,7 @@ public final class HeldMemoryTable extends JTable
 		}
 	}
 
-	static String tooltip(PluginHeld r)
+	private static String tooltip(PluginHeld r)
 	{
 		Growth g = r.getGrowth();
 		String name = r.getName().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
