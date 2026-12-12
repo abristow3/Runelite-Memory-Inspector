@@ -85,6 +85,27 @@ public class HeldMemoryTrackerTest
 	}
 
 	@Test
+	public void steadyGrowthRanksAboveAOneOffJump()
+	{
+		HeldMemoryTracker tracker = new HeldMemoryTracker();
+		long[] steadyMb = {0, 1, 2, 3, 4, 5};
+		long[] jumpyMb = {0, 0, 0, 0, 0, 50};
+		for (int i = 0; i < steadyMb.length; i++)
+		{
+			tracker.add(new HeldSnapshot(i * FIVE_MINUTES, 500 * MB, 100,
+					Map.of("Steady", steadyMb[i] * MB, "Jumpy", jumpyMb[i] * MB), Map.of("Steady", 1L, "Jumpy", 1L)));
+		}
+
+		List<PluginHeld> rows = tracker.ranked();
+
+		assertEquals("Steady", rows.get(0).getName());
+		assertTrue(rows.get(0).getGrowth().isSteady());
+		assertTrue(rows.get(1).getGrowth().isGrowing());
+		assertFalse(rows.get(1).getGrowth().isSteady());
+		assertTrue(rows.get(1).getGrowth().getMbPerHour() > rows.get(0).getGrowth().getMbPerHour());
+	}
+
+	@Test
 	public void aLeakStartingMidSessionShowsItsFullRate()
 	{
 		// As in the real run: flat for four snapshots, then leaking 8 MB per 5 minutes.
