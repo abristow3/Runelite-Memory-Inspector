@@ -102,6 +102,12 @@ final class HeldMemoryTable extends JTable
 		}
 	}
 
+	/** tooltip will show up like below
+	 * Leaky Test Plugin
+	 * Held: 14.6 MB, 106,002 objects, 3.85% of heap
+	 * Growth: 42.5 MB/hour, steady OR if not growth then 'none'
+	 * Own classes only, not Strings or collections.
+	 */
 	private static String tooltip(PluginHeld r)
 	{
 		Growth g = r.getGrowth();
