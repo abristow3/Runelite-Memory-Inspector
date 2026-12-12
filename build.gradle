@@ -18,9 +18,6 @@ def runeLiteVersion = 'latest.release'
 def pluginMainClass = 'com.memoryinspector.MemoryInspectorPluginTest'
 def lombokVersion = '1.18.46'
 
-// Smaller, fixed-size TLABs give more allocation events, so finer per-plugin
-// figures, at a small cost in allocation speed. Profiling runs only.
-// Run with -PdefaultTlab to compare against the JVM's normal behaviour.
 def profilingJvmArgs = project.hasProperty('defaultTlab')
         ? []
         : ['-XX:-ResizeTLAB', '-XX:TLABSize=64k']
@@ -40,15 +37,11 @@ dependencies {
 
 group = 'com.example'
 
-// RuneLite core compiles for Java 11, so the compiler rejects anything newer.
-// The client itself still runs on the launcher's Java 17 or your own JDK.
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release.set(11)
 }
 
-// RuneLite's own checkstyle rules, copied from the runelite repository.
-// Runs with ./gradlew check (or checkstyleMain); not part of run.
 checkstyle {
     configDirectory = file('config/checkstyle')
 }
