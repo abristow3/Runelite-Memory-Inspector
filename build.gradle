@@ -15,8 +15,7 @@ repositories {
 }
 
 def runeLiteVersion = 'latest.release'
-def pluginMainClass = 'com.allocprofiler.AllocationProfilerPluginTest'
-// RuneLite core pins 1.18.30, which fails on Java 23+; 1.18.46 works on 11 through 26.
+def pluginMainClass = 'com.memoryinspector.MemoryInspectorPluginTest'
 def lombokVersion = '1.18.46'
 
 // Smaller, fixed-size TLABs give more allocation events, so finer per-plugin
