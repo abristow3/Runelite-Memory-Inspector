@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import javax.management.JMException;
@@ -63,6 +64,7 @@ public final class MemoryProfiler implements AutoCloseable
 		t.setDaemon(true);
 		return t;
 	});
+	private ScheduledFuture<?> nextSnapshot;
 	private long nextSnapshotAtMillis;
 	private String dumpStatus = "";
 
@@ -99,7 +101,9 @@ public final class MemoryProfiler implements AutoCloseable
 	{
 		executor.execute(() ->
 		{
+			nextSnapshot.cancel(false);
 			tracker.clear();
+			scheduleSnapshot(FIRST_SNAPSHOT_SECONDS);
 			publish();
 		});
 	}
@@ -113,7 +117,7 @@ public final class MemoryProfiler implements AutoCloseable
 	private void scheduleSnapshot(long delaySeconds)
 	{
 		nextSnapshotAtMillis = System.currentTimeMillis() + delaySeconds * 1000;
-		executor.schedule(this::snapshot, delaySeconds, TimeUnit.SECONDS);
+		nextSnapshot = executor.schedule(this::snapshot, delaySeconds, TimeUnit.SECONDS);
 	}
 
 	private void snapshot()
