@@ -57,6 +57,8 @@ final class MemorySummaryFormatter
 		{
 			lines.add(pluginsLine(r.getLatest()));
 		}
+		lines.add(f("Snapshot interval: %d s", r.getSnapshotIntervalSeconds()));
+		lines.add(f("Trend window: %d min", r.getTrendWindowMinutes()));
 		lines.add(snapshotLine(r));
 		if (!r.getDumpStatus().isEmpty())
 		{

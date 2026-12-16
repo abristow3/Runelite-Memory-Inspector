@@ -53,7 +53,7 @@ public class MemoryCsvLogTest
 	{
 		HeldSnapshot snapshot = new HeldSnapshot(1000, 400 * MB, 100, Map.of("Leaky", 15 * MB), Map.of("Leaky", 106_002L));
 		PluginHeld row = new PluginHeld("Leaky", 15.0, 3.75, 106_002, new Growth(98.9, 0.99, 6));
-		MemoryReport report = new MemoryReport(List.of(row), 6, snapshot, Growth.none(), null, 0, "");
+		MemoryReport report = new MemoryReport(List.of(row), 6, snapshot, Growth.none(), null, 0, "", 30, 15);
 		Path file = tmp.getRoot().toPath().resolve("log.csv");
 
 		new MemoryCsvLog(file, Map.of()).append(report);
@@ -68,7 +68,7 @@ public class MemoryCsvLogTest
 	public void writesRunDetailsAboveTheHeader() throws IOException
 	{
 		HeldSnapshot snapshot = new HeldSnapshot(1000, 400 * MB, 100, Map.of(), Map.of());
-		MemoryReport report = new MemoryReport(List.of(), 1, snapshot, Growth.none(), null, 0, "");
+		MemoryReport report = new MemoryReport(List.of(), 1, snapshot, Growth.none(), null, 0, "", 30, 15);
 		Map<String, String> details = new LinkedHashMap<>();
 		details.put("snapshot_interval_min", "5");
 		details.put("java_vendor", "Eclipse Adoptium");

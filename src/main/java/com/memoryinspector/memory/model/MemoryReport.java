@@ -41,6 +41,8 @@ public class MemoryReport
 	HeapStats heap;
 	long nextSnapshotAtMillis;
 	String dumpStatus;
+	int snapshotIntervalSeconds;
+	int trendWindowMinutes;
 
 	public boolean hasTrend()
 	{
