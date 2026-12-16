@@ -40,6 +40,7 @@ public class HeldMemoryTrackerTest
 	private static final long MB = 1 << 20;
 	private static final long TEN_MINUTES = 600_000;
 	private static final long FIVE_MINUTES = 300_000;
+	private static final long THIRTY_SECONDS = 30_000;
 
 	@Test
 	public void straightLineGrowthIsMeasuredAndSteady()
@@ -68,7 +69,7 @@ public class HeldMemoryTrackerTest
 	@Test
 	public void ranksBySizeUntilThereIsATrendThenByGrowth()
 	{
-		HeldMemoryTracker tracker = new HeldMemoryTracker();
+		HeldMemoryTracker tracker = new HeldMemoryTracker(() -> 25);
 		// "Big" holds a constant 200 MB; "Leaky" grows 6 MB per snapshot.
 		for (int i = 0; i < 2; i++)
 		{
@@ -87,7 +88,7 @@ public class HeldMemoryTrackerTest
 	@Test
 	public void steadyGrowthRanksAboveAOneOffJump()
 	{
-		HeldMemoryTracker tracker = new HeldMemoryTracker();
+		HeldMemoryTracker tracker = new HeldMemoryTracker(() -> 25);
 		long[] steadyMb = {0, 1, 2, 3, 4, 5};
 		long[] jumpyMb = {0, 0, 0, 0, 0, 50};
 		for (int i = 0; i < steadyMb.length; i++)
@@ -109,7 +110,7 @@ public class HeldMemoryTrackerTest
 	public void aLeakStartingMidSessionShowsItsFullRate()
 	{
 		// As in the real run: flat for four snapshots, then leaking 8 MB per 5 minutes.
-		HeldMemoryTracker tracker = new HeldMemoryTracker();
+		HeldMemoryTracker tracker = new HeldMemoryTracker(() -> 25);
 		for (int i = 0; i < 10; i++)
 		{
 			long leaky = i < 4 ? 0 : 8 * (i - 3);
@@ -123,7 +124,7 @@ public class HeldMemoryTrackerTest
 	@Test
 	public void driftOfAFewBytesIsNotGrowthAndRanksBelowBiggerHolders()
 	{
-		HeldMemoryTracker tracker = new HeldMemoryTracker();
+		HeldMemoryTracker tracker = new HeldMemoryTracker(() -> 25);
 		for (int i = 0; i < 3; i++)
 		{
 			// "Emojis" creeps up by a few hundred bytes; "Dink" holds a steady 1.2 MB.
@@ -137,9 +138,23 @@ public class HeldMemoryTrackerTest
 	}
 
 	@Test
+	public void snapshotsOlderThanTheWindowAreIgnored()
+	{
+		// Leaks for the first 20 minutes, then holds steady for 20 minutes.
+		HeldMemoryTracker tracker = new HeldMemoryTracker(() -> 15);
+		for (int i = 0; i <= 80; i++)
+		{
+			long mb = Math.min(i, 40);
+			tracker.add(new HeldSnapshot(i * THIRTY_SECONDS, (300 + mb) * MB, 100,
+					Map.of("Leaky", mb * MB), Map.of("Leaky", 1L)));
+		}
+		assertFalse(tracker.ranked().get(0).getGrowth().isGrowing());
+	}
+
+	@Test
 	public void shareOfHeapIsHeldOverLiveHeap()
 	{
-		HeldMemoryTracker tracker = new HeldMemoryTracker();
+		HeldMemoryTracker tracker = new HeldMemoryTracker(() -> 25);
 		tracker.add(new HeldSnapshot(0, 400 * MB, 100, Map.of("Quest Helper", 2 * MB), Map.of("Quest Helper", 1L)));
 		assertEquals(0.5, tracker.ranked().get(0).getHeapPercent(), 1e-9);
 	}

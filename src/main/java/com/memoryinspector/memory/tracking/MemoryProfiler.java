@@ -57,7 +57,7 @@ public final class MemoryProfiler implements AutoCloseable
 	private final HeapDumper dumper;
 	private final AutoDumpPolicy autoDump;
 	private final Consumer<MemoryReport> listener;
-	private final HeldMemoryTracker tracker = new HeldMemoryTracker();
+	private final HeldMemoryTracker tracker;
 	private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(r ->
 	{
 		Thread t = new Thread(r, "alloc-profiler-memory");
@@ -77,6 +77,7 @@ public final class MemoryProfiler implements AutoCloseable
 		this.dumper = dumper;
 		this.autoDump = autoDump;
 		this.listener = listener;
+		this.tracker = new HeldMemoryTracker(config::trendWindowMinutes);
 	}
 
 	public void start()
@@ -114,6 +115,11 @@ public final class MemoryProfiler implements AutoCloseable
 		executor.shutdownNow();
 	}
 
+	public void refresh()
+	{
+		executor.execute(this::publish);
+	}
+
 	private void scheduleSnapshot(long delaySeconds)
 	{
 		nextSnapshotAtMillis = System.currentTimeMillis() + delaySeconds * 1000;
@@ -137,7 +143,7 @@ public final class MemoryProfiler implements AutoCloseable
 		finally
 		{
 			// Re-read each time, so a changed interval applies from the next snapshot.
-			scheduleSnapshot(TimeUnit.MINUTES.toSeconds(config.snapshotInterval()));
+			scheduleSnapshot(config.snapshotIntervalSeconds());
 			publish();
 		}
 	}
@@ -173,7 +179,8 @@ public final class MemoryProfiler implements AutoCloseable
 		try
 		{
 			listener.accept(new MemoryReport(tracker.ranked(), tracker.size(), tracker.latest().orElse(null),
-				tracker.liveHeapGrowth(), heapMonitor.snapshot(), nextSnapshotAtMillis, dumpStatus));
+					tracker.liveHeapGrowth(), heapMonitor.snapshot(), nextSnapshotAtMillis, dumpStatus,
+					config.snapshotIntervalSeconds(), config.trendWindowMinutes()));
 		}
 		catch (RuntimeException ex)
 		{

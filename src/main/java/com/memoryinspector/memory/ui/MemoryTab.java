@@ -27,7 +27,6 @@ package com.memoryinspector.memory.ui;
 import com.memoryinspector.common.ui.TextAreas;
 import com.memoryinspector.memory.model.Growth;
 import com.memoryinspector.memory.model.MemoryReport;
-import com.memoryinspector.memory.tracking.HeldMemoryTracker;
 import java.awt.BorderLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
@@ -38,12 +37,12 @@ public final class MemoryTab extends JPanel
 {
 	/** legend footer will print out like this
 	 * Held: the plugin's own objects, not Strings or collections it holds.
-	 * Growth: trend over the last 6 snapshots, shown from 1 MB/hour.
+	 * Growth: trend over the Trend window setting, shown from 1 MB/hour.
 	 * Steady: consistent growth, the sign of a leak.
 	 */
 	private static final String LEGEND = "Held: the plugin's own objects, not Strings or collections it holds.\n"
-			+ "Growth: trend over the last " + HeldMemoryTracker.TREND_SNAPSHOTS + " snapshots, shown from "
-			+ (int) Growth.MIN_GROWTH_MB_PER_HOUR + " MB/hour.\n" + "Steady: consistent growth, the sign of a leak.";
+			+ "Growth: trend over the Trend window setting, shown from " + (int) Growth.MIN_GROWTH_MB_PER_HOUR
+			+ " MB/hour.\n" + "Steady: consistent growth, the sign of a leak.";
 
 	private final HeldMemoryTableModel model = new HeldMemoryTableModel();
 	private final JTextArea summary = TextAreas.plain("Waiting for the first snapshot…");

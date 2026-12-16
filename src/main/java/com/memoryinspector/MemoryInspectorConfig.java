@@ -35,24 +35,37 @@ public interface MemoryInspectorConfig extends Config
 {
 	String GROUP = "memoryinspector";
 
-	@Range(min = 1, max = 60)
+	@Range(min = 30, max = 300)
+	@Units(Units.SECONDS)
+	@ConfigItem(
+			keyName = "snapshotIntervalSeconds",
+			name = "Snapshot interval",
+			description = "How often to count the memory each plugin holds",
+			position = 1
+	)
+	default int snapshotIntervalSeconds()
+	{
+		return 30;
+	}
+
+	@Range(min = 10, max = 60)
 	@Units(Units.MINUTES)
 	@ConfigItem(
-		keyName = "snapshotInterval",
-		name = "Memory snapshot interval",
-		description = "How often to count the memory each plugin holds. Each count pauses the client briefly.",
-		position = 1
+			keyName = "trendWindowMinutes",
+			name = "Trend window",
+			description = "How much recent history the growth figures are fitted over",
+			position = 2
 	)
-	default int snapshotInterval()
+	default int trendWindowMinutes()
 	{
-		return 10;
+		return 15;
 	}
 
 	@ConfigItem(
 		keyName = "autoHeapDump",
 		name = "Auto heap dump",
 		description = "Save a heap dump, once, when memory still in use after garbage collection passes the threshold.",
-		position = 2
+		position = 3
 	)
 	default boolean autoHeapDump()
 	{
@@ -65,7 +78,7 @@ public interface MemoryInspectorConfig extends Config
 		keyName = "autoHeapDumpThreshold",
 		name = "Auto dump threshold",
 		description = "Share of the maximum heap that triggers the automatic dump.",
-		position = 3
+		position = 4
 	)
 	default int autoHeapDumpThreshold()
 	{
@@ -76,7 +89,7 @@ public interface MemoryInspectorConfig extends Config
 		keyName = "compressHeapDumps",
 		name = "Compress heap dumps",
 		description = "Write dumps about a third of the size. Compressing happens after the dump, so the freeze is no longer, but it needs extra disk space while it runs.",
-		position = 4
+		position = 5
 	)
 	default boolean compressHeapDumps()
 	{

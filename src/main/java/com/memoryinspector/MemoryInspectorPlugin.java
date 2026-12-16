@@ -31,6 +31,8 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
@@ -79,6 +81,15 @@ public class MemoryInspectorPlugin extends Plugin
 		inspector.close();
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (MemoryInspectorConfig.GROUP.equals(event.getGroup()))
+		{
+			inspector.refresh();
+		}
 	}
 
 	private static BufferedImage icon()

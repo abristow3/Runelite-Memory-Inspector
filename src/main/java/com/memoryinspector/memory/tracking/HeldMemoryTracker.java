@@ -34,20 +34,27 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntSupplier;
 import java.util.function.ToLongFunction;
 
 public final class HeldMemoryTracker
 {
-	private static final int MAX_SNAPSHOTS = 48;
-	public static final int TREND_SNAPSHOTS = 6;
+	// Matches the largest trend window the config allows.
+	private static final long HISTORY_MILLIS = 60 * 60_000L;
 	private static final double MS_PER_HOUR = 3_600_000.0;
 
 	private final Deque<HeldSnapshot> history = new ArrayDeque<>();
+	private final IntSupplier windowMinutes;
+
+	public HeldMemoryTracker(IntSupplier windowMinutes)
+	{
+		this.windowMinutes = windowMinutes;
+	}
 
 	void add(HeldSnapshot snapshot)
 	{
 		history.addLast(snapshot);
-		while (history.size() > MAX_SNAPSHOTS)
+		while (history.peekFirst().getTakenAtMillis() < snapshot.getTakenAtMillis() - HISTORY_MILLIS)
 		{
 			history.removeFirst();
 		}
@@ -117,7 +124,20 @@ public final class HeldMemoryTracker
 
 	private List<HeldSnapshot> recent()
 	{
-		List<HeldSnapshot> all = new ArrayList<>(history);
-		return all.subList(Math.max(0, all.size() - TREND_SNAPSHOTS), all.size());
+		HeldSnapshot latest = history.peekLast();
+		if (latest == null)
+		{
+			return List.of();
+		}
+		long cutoff = latest.getTakenAtMillis() - windowMinutes.getAsInt() * 60_000L;
+		List<HeldSnapshot> recent = new ArrayList<>();
+		for (HeldSnapshot s : history)
+		{
+			if (s.getTakenAtMillis() >= cutoff)
+			{
+				recent.add(s);
+			}
+		}
+		return recent;
 	}
 }

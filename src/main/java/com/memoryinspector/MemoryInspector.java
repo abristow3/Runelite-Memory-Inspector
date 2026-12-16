@@ -126,6 +126,17 @@ class MemoryInspector extends JFrame
 		setVisible(false);
 	}
 
+	void refresh()
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			if (memory != null)
+			{
+				memory.refresh();
+			}
+		});
+	}
+
 	private JPanel buildToolbar()
 	{
 		JButton reset = new JButton("Reset");
@@ -211,7 +222,8 @@ class MemoryInspector extends JFrame
 	{
 		long enabled = pluginManager.getPlugins().stream().filter(pluginManager::isPluginEnabled).count();
 		Map<String, String> details = new LinkedHashMap<>();
-		details.put("snapshot_interval_min", String.valueOf(config.snapshotInterval()));
+		details.put("snapshot_interval_s", String.valueOf(config.snapshotIntervalSeconds()));
+		details.put("trend_window_min", String.valueOf(config.trendWindowMinutes()));
 		details.put("java_version", System.getProperty("java.version"));
 		details.put("java_vendor", System.getProperty("java.vendor"));
 		details.put("max_heap_mb", String.valueOf(ByteUnits.toWholeMb(Runtime.getRuntime().maxMemory())));
