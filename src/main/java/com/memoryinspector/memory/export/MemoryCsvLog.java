@@ -42,21 +42,22 @@ import java.util.Map;
 /**
  * Appends one row per plugin for each memory snapshot, after the run details. Example:
  *
- * # snapshot_interval_min,5
+ * # snapshot_interval_s,30
+ * # trend_window_min, 15
  * # java_version,17.0.13
  * # java_vendor,Eclipse Adoptium
  * # max_heap_mb,8192
  * # jvm_uptime_min,2
  * # enabled_plugins,63
- * taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,growth_mb_per_h,growing,steady
- * 1796598023675,379.4,116,Leaky Test Plugin,14.600,106002,3.8482,98.85,true,true
- * 1796598023675,379.4,116,Quest Helper,2.000,63318,0.5271,0.12,false,false
- * 1796598023675,379.4,116,Dink,1.200,40255,0.3163,0.00,false,false
+ * taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,growth_mb_per_h,growing,steady,dropped_frames
+ * 1796598023675,379.4,116,Leaky Test Plugin,14.600,106002,3.8482,98.85,true,true,7
+ * 1796598023675,379.4,116,Quest Helper,2.000,63318,0.5271,0.12,false,false,7
+ * 1796598023675,379.4,116,Dink,1.200,40255,0.3163,0.00,false,false,7
  */
 public final class MemoryCsvLog
 {
 	private static final String HEADER = "taken_at_ms,live_heap_mb,pause_ms,plugin,held_mb,objects,heap_pct,"
-			+ "growth_mb_per_h,growing,steady";
+			+ "growth_mb_per_h,growing,steady,dropped_frames";
 	private final Path file;
 	private boolean headerWritten;
 	private long lastLoggedMillis = -1;
@@ -90,10 +91,10 @@ public final class MemoryCsvLog
 			for (PluginHeld row : report.getRows())
 			{
 				Growth g = row.getGrowth();
-				out.println(String.format(Locale.ROOT, "%d,%.1f,%d,%s,%.3f,%d,%.4f,%.2f,%b,%b",
+				out.println(String.format(Locale.ROOT, "%d,%.1f,%d,%s,%.3f,%d,%.4f,%.2f,%b,%b,%d",
 						s.getTakenAtMillis(), ByteUnits.toMb(s.getLiveHeapBytes()), s.getPauseMillis(),
 						Csv.quote(row.getName()), row.getHeldMb(), row.getObjects(), row.getHeapPercent(),
-						g.getMbPerHour(), g.isGrowing(), g.isSteady()));
+						g.getMbPerHour(), g.isGrowing(), g.isSteady(), report.getDroppedFrames()));
 			}
 			if (out.checkError())
 			{

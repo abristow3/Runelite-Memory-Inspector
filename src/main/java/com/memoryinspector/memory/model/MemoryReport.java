@@ -43,6 +43,7 @@ public class MemoryReport
 	String dumpStatus;
 	int snapshotIntervalSeconds;
 	int trendWindowMinutes;
+	int droppedFrames;
 
 	public boolean hasTrend()
 	{
