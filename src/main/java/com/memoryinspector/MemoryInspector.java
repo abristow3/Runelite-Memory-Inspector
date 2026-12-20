@@ -54,6 +54,7 @@ import javax.swing.SwingUtilities;
 import java.lang.management.ManagementFactory;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.runelite.api.Client;
 import net.runelite.client.RuneLite;
 import net.runelite.client.plugins.PluginManager;
 
@@ -69,16 +70,18 @@ class MemoryInspector extends JFrame
 	private final HeapDumper dumper = new HeapDumper(OUTPUT_FOLDER);
 	private final MemoryTab memoryTab = new MemoryTab();
 	private final JCheckBox logCsv = new JCheckBox("Log snapshots to CSV");
+	private final Client client;
 
 	private HeapMonitor heapMonitor;
 	private MemoryProfiler memory;
 	private MemoryCsvLog memoryLog;
 
 	@Inject
-	private MemoryInspector(PluginManager pluginManager, MemoryInspectorConfig config)
+	private MemoryInspector(PluginManager pluginManager, MemoryInspectorConfig config, Client client)
 	{
 		this.pluginManager = pluginManager;
 		this.config = config;
+		this.client = client;
 
 		setTitle("RuneLite Memory Inspector");
 		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -157,7 +160,7 @@ class MemoryInspector extends JFrame
 		PluginCatalog catalog = new PluginCatalog(pluginManager);
 		heapMonitor = new HeapMonitor();
 		heapMonitor.start();
-		memory = new MemoryProfiler(catalog.owners(), heapMonitor, config, dumper, autoDump,
+		memory = new MemoryProfiler(catalog.owners(), heapMonitor, config, dumper, autoDump, client,
 			r -> SwingUtilities.invokeLater(() -> show(r)));
 		memory.start();
 	}

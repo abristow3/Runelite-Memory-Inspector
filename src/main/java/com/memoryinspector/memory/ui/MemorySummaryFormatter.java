@@ -102,7 +102,9 @@ final class MemorySummaryFormatter
 			? f("%d snapshots", r.getSnapshots())
 			: f("%d of %d snapshots needed for trends", r.getSnapshots(), Growth.MIN_POINTS);
 		HeldSnapshot latest = r.getLatest();
-		String pause = latest == null ? "" : f(" · last one paused the client %.1f s", latest.getPauseMillis() / 1000.0);
+		String pause = latest == null ? "" : f(" · last one paused the client %.1f s (about %d frames)",
+				latest.getPauseMillis() / 1000.0, r.getDroppedFrames());
+
 		return progress + " · " + next + pause;
 	}
 

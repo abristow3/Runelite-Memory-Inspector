@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import javax.management.JMException;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.Client;
 
 @Slf4j
 public final class MemoryProfiler implements AutoCloseable
@@ -64,12 +65,15 @@ public final class MemoryProfiler implements AutoCloseable
 		t.setDaemon(true);
 		return t;
 	});
+	private final Client client;
+
 	private ScheduledFuture<?> nextSnapshot;
 	private long nextSnapshotAtMillis;
 	private String dumpStatus = "";
+	private int droppedFrames;
 
 	public MemoryProfiler(PackageOwners owners, HeapMonitor heapMonitor, MemoryInspectorConfig config,
-		HeapDumper dumper, AutoDumpPolicy autoDump, Consumer<MemoryReport> listener)
+		HeapDumper dumper, AutoDumpPolicy autoDump, Client client, Consumer<MemoryReport> listener)
 	{
 		this.owners = owners;
 		this.heapMonitor = heapMonitor;
@@ -78,6 +82,7 @@ public final class MemoryProfiler implements AutoCloseable
 		this.autoDump = autoDump;
 		this.listener = listener;
 		this.tracker = new HeldMemoryTracker(config::trendWindowMinutes);
+		this.client = client;
 	}
 
 	public void start()
@@ -130,9 +135,11 @@ public final class MemoryProfiler implements AutoCloseable
 	{
 		try
 		{
+			int fps = client.getFPS();
 			long start = System.nanoTime();
 			List<ClassUsage> histogram = ClassHistogram.take();
 			long pauseMillis = (System.nanoTime() - start) / 1_000_000;
+			droppedFrames = Math.round(pauseMillis * fps / 1000f);
 			tracker.add(HeldSnapshot.of(histogram, owners, System.currentTimeMillis(), HeapMonitor.usedNow(),
 				pauseMillis));
 		}
@@ -180,7 +187,7 @@ public final class MemoryProfiler implements AutoCloseable
 		{
 			listener.accept(new MemoryReport(tracker.ranked(), tracker.size(), tracker.latest().orElse(null),
 					tracker.liveHeapGrowth(), heapMonitor.snapshot(), nextSnapshotAtMillis, dumpStatus,
-					config.snapshotIntervalSeconds(), config.trendWindowMinutes()));
+					config.snapshotIntervalSeconds(), config.trendWindowMinutes(), droppedFrames));
 		}
 		catch (RuntimeException ex)
 		{

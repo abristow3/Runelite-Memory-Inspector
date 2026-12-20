@@ -63,6 +63,6 @@ public class MemoryReportTest
 
 	private static MemoryReport report(Growth liveHeap, PluginHeld... rows)
 	{
-		return new MemoryReport(List.of(rows), 6, null, liveHeap, null, 0, "", 30, 15);
+		return new MemoryReport(List.of(rows), 6, null, liveHeap, null, 0, "", 30, 15, 7);
 	}
 }
