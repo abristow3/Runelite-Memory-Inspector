@@ -140,7 +140,7 @@ public final class MemoryProfiler implements AutoCloseable
 			List<ClassUsage> histogram = ClassHistogram.take();
 			long pauseMillis = (System.nanoTime() - start) / 1_000_000;
 			droppedFrames = Math.round(pauseMillis * fps / 1000f);
-			tracker.add(HeldSnapshot.of(histogram, owners, System.currentTimeMillis(), HeapMonitor.usedNow(),
+			tracker.add(HeldSnapshot.of(histogram, owners, System.currentTimeMillis(), ClassHistogram.totalBytes(histogram),
 				pauseMillis));
 		}
 		catch (JMException | RuntimeException ex)

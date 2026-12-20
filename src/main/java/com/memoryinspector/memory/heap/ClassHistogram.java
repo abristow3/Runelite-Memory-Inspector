@@ -75,4 +75,9 @@ public final class ClassHistogram
 			? element.substring(1, element.length() - 1)
 			: "";
 	}
+
+	public static long totalBytes(List<ClassUsage> histogram)
+	{
+		return histogram.stream().mapToLong(ClassUsage::getBytes).sum();
+	}
 }

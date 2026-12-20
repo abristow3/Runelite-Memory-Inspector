@@ -74,4 +74,10 @@ public class ClassHistogramTest
 		assertEquals(12000 + 10 + 3, s.objects("Leaky Test Plugin"));
 		assertEquals(1, s.getBytesByOwner().size());
 	}
+
+	@Test
+	public void totalBytesMatchesTheHistogramTotalLine()
+	{
+		assertEquals(167419600, ClassHistogram.totalBytes(ClassHistogram.parse(SAMPLE)));
+	}
 }
