@@ -25,34 +25,46 @@
 package com.leakytest;
 
 import com.google.inject.Inject;
+import com.google.inject.Provides;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
 @PluginDescriptor(
-	name = "Leaky Test Plugin",
-	description = "Deliberately leaks memory, to test the Memory Inspector",
-	developerPlugin = true,
-	enabledByDefault = false
+		name = "Leaky Test Plugin",
+		description = "Deliberately leaks memory, to test the Memory Inspector",
+		developerPlugin = true,
+		enabledByDefault = false
 )
 public class LeakyTestPlugin extends Plugin
 {
-	static final int RECORDS_PER_TICK = 2_000;
-	static final int STRINGS_PER_TICK = 1_000;
 	static final int TICK_SECONDS = 10;
-	private static final String PADDING = "x".repeat(100);
+	// Each LeakedRecord, and each 100-character String with its byte array, is 144 bytes
+	// (64-bit JVM with compressed pointers and compact strings, the defaults).
+	static final int ITEM_BYTES = 144;
+	private static final double TICKS_PER_HOUR = 3600.0 / TICK_SECONDS;
 
 	@Inject
 	private ScheduledExecutorService executor;
 
-	private final List<LeakedRecord> records = new ArrayList<>();
-	private final List<String> strings = new ArrayList<>();
+	@Inject
+	private LeakyTestConfig config;
+
+	private List<LeakedRecord> records = new ArrayList<>();
+	private List<String> strings = new ArrayList<>();
 	private ScheduledFuture<?> task;
 	private long counter;
+
+	@Provides
+	LeakyTestConfig provideConfig(ConfigManager configManager)
+	{
+		return configManager.getConfig(LeakyTestConfig.class);
+	}
 
 	@Override
 	protected void startUp()
@@ -67,21 +79,34 @@ public class LeakyTestPlugin extends Plugin
 		release();
 	}
 
+	private static int itemsPerTick(int mbPerHour)
+	{
+		return (int) Math.round(mbPerHour * 1024.0 * 1024.0 / TICKS_PER_HOUR / ITEM_BYTES);
+	}
+
 	private synchronized void leak()
 	{
-		for (int r = 0; r < RECORDS_PER_TICK; r++)
+		// Read each tick, so changes in the config take effect within 10 seconds.
+		LeakType type = config.leakType();
+		int count = itemsPerTick(config.mbPerHour());
+		for (int i = 0; i < count; i++)
 		{
-			records.add(new LeakedRecord(counter++));
-		}
-		for (int s = 0; s < STRINGS_PER_TICK; s++)
-		{
-			strings.add(PADDING + counter++);
+			if (type.leaksRecords())
+			{
+				records.add(new LeakedRecord(counter));
+			}
+			if (type.leaksStrings())
+			{
+				strings.add(String.format("%0100d", counter));
+			}
+			counter++;
 		}
 	}
 
 	private synchronized void release()
 	{
-		records.clear();
-		strings.clear();
+		// new lists rather than clearing, which would keep the large backing arrays.
+		records = new ArrayList<>();
+		strings = new ArrayList<>();
 	}
 }
