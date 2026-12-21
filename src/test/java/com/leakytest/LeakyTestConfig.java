@@ -58,7 +58,7 @@ public interface LeakyTestConfig extends Config
 	@ConfigItem(
 			keyName = "startAfterMinutes",
 			name = "Start after",
-			description = "Minutes after the plugin is turned on before leaking starts. 0 starts straight away.",
+			description = "Minutes after the plugin is turned on before leaking starts. 0 starts immediately",
 			position = 3
 	)
 	default int startAfterMinutes()
@@ -71,11 +71,11 @@ public interface LeakyTestConfig extends Config
 	@ConfigItem(
 			keyName = "stopAfterMinutes",
 			name = "Stop after",
-			description = "Minutes after the plugin is turned on to stop leaking and free the memory. 0 never stops.",
+			description = "Minutes after the plugin is turned on to stop leaking and free the memory. 0 never stops",
 			position = 4
 	)
 	default int stopAfterMinutes()
 	{
-		return 0;
+		return 15;
 	}
 }
