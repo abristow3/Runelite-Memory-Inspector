@@ -79,7 +79,7 @@ public class LeakyTestPlugin extends Plugin
 		release();
 	}
 
-	static int itemsPerTick(int mbPerHour)
+	private static int itemsPerTick(int mbPerHour)
 	{
 		return (int) Math.round(mbPerHour * 1024.0 * 1024.0 / TICKS_PER_HOUR / ITEM_BYTES);
 	}
