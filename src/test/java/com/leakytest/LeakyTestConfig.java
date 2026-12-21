@@ -25,10 +25,7 @@
 
 package com.leakytest;
 
-import net.runelite.client.config.Config;
-import net.runelite.client.config.ConfigGroup;
-import net.runelite.client.config.ConfigItem;
-import net.runelite.client.config.Range;
+import net.runelite.client.config.*;
 
 @ConfigGroup("leakytest")
 public interface LeakyTestConfig extends Config
@@ -54,5 +51,31 @@ public interface LeakyTestConfig extends Config
 	default int mbPerHour()
 	{
 		return 100;
+	}
+
+	@Range(max = 600)
+	@Units(Units.MINUTES)
+	@ConfigItem(
+			keyName = "startAfterMinutes",
+			name = "Start after",
+			description = "Minutes after the plugin is turned on before leaking starts. 0 starts straight away.",
+			position = 3
+	)
+	default int startAfterMinutes()
+	{
+		return 0;
+	}
+
+	@Range(max = 600)
+	@Units(Units.MINUTES)
+	@ConfigItem(
+			keyName = "stopAfterMinutes",
+			name = "Stop after",
+			description = "Minutes after the plugin is turned on to stop leaking and free the memory. 0 never stops.",
+			position = 4
+	)
+	default int stopAfterMinutes()
+	{
+		return 0;
 	}
 }
